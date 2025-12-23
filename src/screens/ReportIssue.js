@@ -17,7 +17,7 @@ import api from "../services/api";
 
 export default function ReportIssue() {
   const [description, setDescription] = useState("");
-  const [issueType, setIssueType] = useState("POWER_OUTAGE");
+  const [issueType, setIssueType] = useState("POWER_CUT");
   const [image, setImage] = useState(null);
   const [loading, setLoading] = useState(false);
   const [powerLines, setPowerLines] = useState([]);
@@ -44,7 +44,7 @@ export default function ReportIssue() {
 
   const fetchPowerLines = async () => {
     try {
-      const res = await api.get("/powerlines");
+      const res = await api.get("/power-lines");
       setPowerLines(res.data);
       if (res.data.length > 0) {
         setSelectedPowerLine(res.data[0].id);
@@ -174,12 +174,15 @@ export default function ReportIssue() {
     }
   };
 
-  const issueTypes = [
-    { value: "POWER_OUTAGE", label: "Power Outage", icon: "flash-off" },
-    { value: "TRANSFORMER", label: "Transformer", icon: "hardware-chip" },
-    { value: "METER", label: "Meter Issue", icon: "speedometer" },
-    { value: "WIRE_DAMAGE", label: "Wire Damage", icon: "git-network" },
-  ];
+
+
+// list
+const issueTypes = [
+  { value: "POWER_CUT", label: "Power Outage", icon: "flash-off" },
+  { value: "TRANSFORMER", label: "Transformer", icon: "hardware-chip" },
+  { value: "METER", label: "Meter Issue", icon: "speedometer" },
+  { value: "POWER_LINE", label: "Wire / Line", icon: "git-network" },
+];
 
   if (fetchingPowerLines) {
     return (

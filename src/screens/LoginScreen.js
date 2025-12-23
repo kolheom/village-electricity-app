@@ -15,52 +15,46 @@ export default function LoginScreen({ navigation, onLogin }) {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleLogin = async () => {
-    // Trim whitespace from inputs
-    const trimmedPhone = phone.trim();
-    const trimmedPassword = password.trim();
+ const handleLogin = async () => {
+  const trimmedPhone = phone.trim();
+  const trimmedPassword = password.trim();
 
-    if (!trimmedPhone || !trimmedPassword) {
-      return Alert.alert("Error", "All fields are required");
+  if (!trimmedPhone || !trimmedPassword) {
+    return Alert.alert("Error", "All fields are required");
+  }
+
+  try {
+    const res = await api.post("/auth/login", {
+      phone: trimmedPhone,
+      password: trimmedPassword,
+    });
+
+    const { token, user } = res.data;
+
+    const storedUser = {
+      id: user.id,
+      name: user.name,
+      role: user.role,
+      districtId: user.districtId,
+      talukaId: user.talukaId,
+      villageId: user.villageId,
+    };
+
+    await AsyncStorage.setItem("token", token);
+    await AsyncStorage.setItem("user", JSON.stringify(storedUser));
+
+    if (onLogin) {
+      await onLogin(); // this runs checkAuth -> sets isAuth(true)
     }
+    // No reset / navigate needed here
+  } catch (err) {
+    Alert.alert(
+      "Login Failed",
+      err.response?.data?.message || "Invalid credentials"
+    );
+  }
+};
 
-    try {
-      console.log("Attempting login with:", { 
-        phone: trimmedPhone, 
-        password: trimmedPassword 
-      });
-
-      const res = await api.post("/auth/login", {
-        phone: trimmedPhone,
-        password: trimmedPassword,
-      });
-
-      console.log("Login successful:", res.data);
-
-      await AsyncStorage.setItem("token", res.data.token);
-      await AsyncStorage.setItem("user", JSON.stringify(res.data.user));
-
-      if (onLogin) {
-        await onLogin();
-      }
-
-      navigation.dispatch(
-        CommonActions.reset({
-          index: 0,
-          routes: [{ name: "App" }],
-        })
-      );
-    } catch (err) {
-      console.error("Login error:", err);
-      console.error("Error response:", err.response?.data);
-      console.error("Error status:", err.response?.status);
-      
-      Alert.alert(
-        "Login Failed", 
-        err.response?.data?.message || "Invalid credentials"
-      );
-    }
-  };
 
   return (
     <View style={styles.container}>
