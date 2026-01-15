@@ -6,6 +6,7 @@ import LoginScreen from "../screens/LoginScreen";
 import RegisterScreen from "../screens/RegisterScreen";
 import VillagerTabs from "./VillagerTabs";
 import SuperAdminTabs from "./SuperAdminTabs";
+import AdminTabs from "./AdminNavigator";
 
 const Stack = createNativeStackNavigator();
 
@@ -49,6 +50,26 @@ export default function RootNavigator() {
     checkAuth();
   }, []);
 
+  // Helper function to get navigator based on role
+  const getNavigatorForRole = () => {
+    switch (userRole) {
+      case "SUPERADMIN":
+        return <SuperAdminTabs onLogout={handleLogout} />;
+      case "ADMIN":
+        return <AdminTabs onLogout={handleLogout} />;
+      case "STATION_MASTER":
+        // return <StationMasterTabs onLogout={handleLogout} />;
+        return <VillagerTabs onLogout={handleLogout} />; // temporary until you create it
+      case "LINEMAN":
+        // return <LinemanTabs onLogout={handleLogout} />;
+        return <VillagerTabs onLogout={handleLogout} />; // temporary
+      case "VILLAGER":
+        return <VillagerTabs onLogout={handleLogout} />;
+      default:
+        return <VillagerTabs onLogout={handleLogout} />;
+    }
+  };
+
   if (isLoading) {
     return null;
   }
@@ -64,13 +85,7 @@ export default function RootNavigator() {
         </>
       ) : (
         <Stack.Screen name="App">
-          {(props) =>
-            userRole === "SUPERADMIN" ? (
-              <SuperAdminTabs {...props} onLogout={handleLogout} />
-            ) : (
-              <VillagerTabs {...props} onLogout={handleLogout} />
-            )
-          }
+          {() => getNavigatorForRole()}
         </Stack.Screen>
       )}
     </Stack.Navigator>
