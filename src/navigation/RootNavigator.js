@@ -7,6 +7,7 @@ import RegisterScreen from "../screens/RegisterScreen";
 import VillagerTabs from "./VillagerTabs";
 import SuperAdminTabs from "./SuperAdminTabs";
 import AdminTabs from "./AdminNavigator";
+import StationMasterTabs from "./StationMasterNavigator";
 
 const Stack = createNativeStackNavigator();
 
@@ -58,8 +59,8 @@ export default function RootNavigator() {
       case "ADMIN":
         return <AdminTabs onLogout={handleLogout} />;
       case "STATION_MASTER":
-        // return <StationMasterTabs onLogout={handleLogout} />;
-        return <VillagerTabs onLogout={handleLogout} />; // temporary until you create it
+        return <StationMasterTabs onLogout={handleLogout} />;
+        //return <VillagerTabs onLogout={handleLogout} />; // temporary until you create it
       case "LINEMAN":
         // return <LinemanTabs onLogout={handleLogout} />;
         return <VillagerTabs onLogout={handleLogout} />; // temporary
